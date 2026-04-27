@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي العباقرة — لعبة الفائقين</title>
+    <meta name="description" content="لعبة تعليمية تفاعلية تتحدى قدراتك العقلية في المنطق والرياضيات والتفكير النقدي">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Particle Canvas Background -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- شاشة البداية -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section id="screen-welcome" class="screen active">
+        <div class="welcome-container glass-card">
+            <div class="logo-area">
+                <div class="brain-icon" id="brainIcon">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="brainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#a855f7"/>
+                                <stop offset="50%" style="stop-color:#6366f1"/>
+                                <stop offset="100%" style="stop-color:#06b6d4"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M50 10 C30 10, 15 25, 15 40 C15 50, 20 58, 28 62 C25 68, 25 75, 30 80 C35 85, 42 87, 48 85 L50 85 L52 85 C58 87, 65 85, 70 80 C75 75, 75 68, 72 62 C80 58, 85 50, 85 40 C85 25, 70 10, 50 10Z" fill="url(#brainGrad)" opacity="0.9"/>
+                        <path d="M50 20 L50 80" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none"/>
+                        <path d="M35 30 Q50 45 35 55" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" fill="none"/>
+                        <path d="M65 30 Q50 45 65 55" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" fill="none"/>
+                        <path d="M30 45 Q50 35 70 45" stroke="rgba(255,255,255,0.2)" stroke-width="1" fill="none"/>
+                        <!-- Neural dots -->
+                        <circle cx="35" cy="30" r="2.5" fill="rgba(255,255,255,0.6)"/>
+                        <circle cx="65" cy="30" r="2.5" fill="rgba(255,255,255,0.6)"/>
+                        <circle cx="30" cy="50" r="2" fill="rgba(255,255,255,0.5)"/>
+                        <circle cx="70" cy="50" r="2" fill="rgba(255,255,255,0.5)"/>
+                        <circle cx="40" cy="70" r="2" fill="rgba(255,255,255,0.4)"/>
+                        <circle cx="60" cy="70" r="2" fill="rgba(255,255,255,0.4)"/>
+                    </svg>
+                </div>
+                <h1 class="title-main">
+                    <span class="title-word" style="--delay:0">تحدي</span>
+                    <span class="title-word" style="--delay:1">العباقرة</span>
+                </h1>
+                <p class="subtitle typewriter">هل أنت مستعد لاختبار حدود ذكائك؟</p>
+            </div>
+
+            <div class="player-setup">
+                <div class="input-group">
+                    <input type="text" id="playerName" placeholder="أدخل اسمك يا عبقري..." maxlength="20" autocomplete="off">
+                    <div class="input-glow"></div>
+                </div>
+            </div>
+
+            <div class="category-select">
+                <h3>اختر مجال التحدي</h3>
+                <div class="category-grid">
+                    <button class="category-btn selected" data-category="all" id="cat-all">
+                        <span class="cat-icon">🧠</span>
+                        <span class="cat-label">الكل</span>
+                        <div class="cat-ripple"></div>
+                    </button>
+                    <button class="category-btn" data-category="logic" id="cat-logic">
+                        <span class="cat-icon">🔮</span>
+                        <span class="cat-label">منطق</span>
+                        <div class="cat-ripple"></div>
+                    </button>
+                    <button class="category-btn" data-category="math" id="cat-math">
+                        <span class="cat-icon">📐</span>
+                        <span class="cat-label">رياضيات</span>
+                        <div class="cat-ripple"></div>
+                    </button>
+                    <button class="category-btn" data-category="science" id="cat-science">
+                        <span class="cat-icon">🔬</span>
+                        <span class="cat-label">علوم</span>
+                        <div class="cat-ripple"></div>
+                    </button>
+                    <button class="category-btn" data-category="patterns" id="cat-patterns">
+                        <span class="cat-icon">🧩</span>
+                        <span class="cat-label">أنماط</span>
+                        <div class="cat-ripple"></div>
+                    </button>
+                    <button class="category-btn" data-category="language" id="cat-language">
+                        <span class="cat-icon">📝</span>
+                        <span class="cat-label">لغة</span>
+                        <div class="cat-ripple"></div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="difficulty-select">
+                <h3>مستوى الصعوبة</h3>
+                <div class="difficulty-slider-wrap">
+                    <input type="range" id="difficultySlider" min="1" max="3" value="2" step="1">
+                    <div class="difficulty-labels">
+                        <span data-level="1">ذكي</span>
+                        <span data-level="2" class="active-diff">عبقري</span>
+                        <span data-level="3">خارق</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btnStart" class="btn-primary pulse-glow">
+                <span>🚀</span>
+                <span>ابدأ التحدي</span>
+            </button>
+
+            <div class="stats-mini">
+                <div class="stat-pill glass-card-mini">
+                    <span class="stat-icon">🏆</span>
+                    <span id="highScoreWelcome">0</span>
+                </div>
+                <div class="stat-pill glass-card-mini">
+                    <span class="stat-icon">🎮</span>
+                    <span id="gamesPlayed">0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- شاشة اللعب -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section id="screen-game" class="screen">
+        <div class="game-hud">
+            <div class="hud-item glass-card-mini" id="hudScore">
+                <span class="hud-label">النقاط</span>
+                <span class="hud-value" id="currentScore">0</span>
+            </div>
+            <div class="hud-item glass-card-mini" id="hudTimer">
+                <div class="timer-ring">
+                    <svg viewBox="0 0 60 60">
+                        <circle cx="30" cy="30" r="26" class="timer-bg"/>
+                        <circle cx="30" cy="30" r="26" class="timer-fill" id="timerCircle"/>
+                    </svg>
+                    <span class="timer-text" id="timerText">30</span>
+                </div>
+            </div>
+            <div class="hud-item glass-card-mini" id="hudProgress">
+                <span class="hud-label">السؤال</span>
+                <span class="hud-value"><span id="currentQ">1</span>/<span id="totalQ">15</span></span>
+            </div>
+        </div>
+
+        <div class="streak-bar" id="streakBar">
+            <div class="streak-flames" id="streakFlames"></div>
+            <span class="streak-text" id="streakText">🔥 سلسلة: 0</span>
+        </div>
+
+        <div class="question-area glass-card" id="questionCard">
+            <div class="question-category-badge" id="qCategoryBadge">🔮 منطق</div>
+            <div class="question-difficulty-stars" id="qDiffStars">⭐⭐⭐</div>
+            <h2 class="question-text" id="questionText">ما هو الرقم التالي في السلسلة: 2, 6, 18, 54, ...</h2>
+            <div class="question-hint" id="questionHint">
+                <button class="hint-btn" id="btnHint">💡 تلميح</button>
+                <p class="hint-text hidden" id="hintText"></p>
+            </div>
+        </div>
+
+        <div class="answers-area" id="answersArea">
+            <!-- Answers will be injected by JS -->
+        </div>
+
+        <div class="game-actions">
+            <button class="btn-secondary" id="btnSkip">تخطي ⏭️</button>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- شاشة التفاعل - الألغاز التفاعلية -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section id="screen-interactive" class="screen">
+        <div class="game-hud">
+            <div class="hud-item glass-card-mini">
+                <span class="hud-label">النقاط</span>
+                <span class="hud-value" id="interactiveScore">0</span>
+            </div>
+            <div class="hud-item glass-card-mini">
+                <div class="timer-ring">
+                    <svg viewBox="0 0 60 60">
+                        <circle cx="30" cy="30" r="26" class="timer-bg"/>
+                        <circle cx="30" cy="30" r="26" class="timer-fill" id="interactiveTimerCircle"/>
+                    </svg>
+                    <span class="timer-text" id="interactiveTimerText">45</span>
+                </div>
+            </div>
+            <div class="hud-item glass-card-mini">
+                <span class="hud-label">التحدي</span>
+                <span class="hud-value" id="interactiveChallenge">تفاعلي</span>
+            </div>
+        </div>
+
+        <div class="interactive-container glass-card" id="interactiveContainer">
+            <!-- Interactive puzzles injected by JS -->
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- شاشة النتيجة -->
+    <!-- ══════════════════════════════════════════════ -->
+    <section id="screen-result" class="screen">
+        <canvas id="confettiCanvas"></canvas>
+        <div class="result-container glass-card">
+            <div class="result-badge" id="resultBadge">
+                <div class="badge-ring"></div>
+                <span class="badge-icon" id="badgeIcon">🏆</span>
+            </div>
+            <h2 class="result-title" id="resultTitle">أداء رائع!</h2>
+            <p class="result-name" id="resultName">أحسنت يا عبقري</p>
+
+            <div class="score-display">
+                <div class="score-circle">
+                    <svg viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="54" class="score-bg"/>
+                        <circle cx="60" cy="60" r="54" class="score-fill" id="scoreFill"/>
+                    </svg>
+                    <div class="score-inner">
+                        <span class="score-number" id="finalScore">0</span>
+                        <span class="score-label">نقطة</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-stats">
+                <div class="result-stat glass-card-mini">
+                    <span class="rs-icon">✅</span>
+                    <span class="rs-value" id="correctCount">0</span>
+                    <span class="rs-label">صحيحة</span>
+                </div>
+                <div class="result-stat glass-card-mini">
+                    <span class="rs-icon">❌</span>
+                    <span class="rs-value" id="wrongCount">0</span>
+                    <span class="rs-label">خاطئة</span>
+                </div>
+                <div class="result-stat glass-card-mini">
+                    <span class="rs-icon">⏱️</span>
+                    <span class="rs-value" id="avgTime">0</span>
+                    <span class="rs-label">ثانية/سؤال</span>
+                </div>
+                <div class="result-stat glass-card-mini">
+                    <span class="rs-icon">🔥</span>
+                    <span class="rs-value" id="maxStreak">0</span>
+                    <span class="rs-label">أعلى سلسلة</span>
+                </div>
+            </div>
+
+            <div class="performance-bar-container">
+                <h3>تحليل الأداء</h3>
+                <div class="perf-bars" id="perfBars">
+                    <!-- Performance bars injected by JS -->
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button class="btn-primary" id="btnReplay">
+                    <span>🔄</span>
+                    <span>أعد التحدي</span>
+                </button>
+                <button class="btn-secondary" id="btnHome">
+                    <span>🏠</span>
+                    <span>الرئيسية</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
